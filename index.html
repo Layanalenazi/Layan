@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Healthcare Complaints Dashboard | لوحة شكاوى المنشآت الصحية</title>
+<style>
+:root{--bg:#f4f7fb;--card:#fff;--tx:#16202c;--mut:#5b6b7c;--bd:#e2e8f0;--pri:#005AB5;--c1:#005AB5;--c2:#DC3220;--c3:#009E73;--c4:#8E44AD;--ok:#0a7d4f;--okb:#dff5ea;--no:#8a5a00;--nob:#fdf0d5;box-sizing:border-box}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0e141b;--card:#18212b;--tx:#e8eef5;--mut:#9aabbd;--bd:#2a3644;--pri:#5aa9ff;--c1:#5aa9ff;--c2:#ff7b6b;--c3:#3ddba7;--c4:#c08be6;--ok:#6fe0ae;--okb:#143a2a;--no:#f3c26b;--nob:#3b2f12}}
+:root[data-theme="dark"]{--bg:#0e141b;--card:#18212b;--tx:#e8eef5;--mut:#9aabbd;--bd:#2a3644;--pri:#5aa9ff;--c1:#5aa9ff;--c2:#ff7b6b;--c3:#3ddba7;--c4:#c08be6;--ok:#6fe0ae;--okb:#143a2a;--no:#f3c26b;--nob:#3b2f12}
+*{box-sizing:border-box}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;padding-top:env(safe-area-inset-top,0)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 16px;background:var(--card);border-bottom:1px solid var(--bd);position:sticky;top:0;z-index:5;flex-wrap:wrap}
+.top h1{font-size:1.05rem;margin:0}
+button{font:inherit;cursor:pointer;border:1px solid var(--bd);background:var(--card);color:var(--tx);border-radius:8px;padding:6px 12px}
+button.p{background:var(--pri);color:#fff;border-color:var(--pri)}
+.login{max-width:360px;margin:8vh auto;background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:24px}
+.login h2{margin:0 0 4px}.login p{color:var(--mut);margin:0 0 16px;font-size:.9rem}
+label{display:block;font-size:.85rem;margin:10px 0 4px;color:var(--mut)}
+input[type=text],input[type=password]{width:100%;padding:10px;border:1px solid var(--bd);border-radius:8px;background:var(--bg);color:var(--tx);font:inherit}
+.err{color:var(--c2);font-size:.85rem;min-height:1.2em;margin:8px 0}
+.hint{font-size:.78rem;color:var(--mut);margin-top:14px;line-height:1.7}
+main{max-width:1100px;margin:0 auto;padding:16px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:12px;padding:14px;margin-bottom:14px}
+.kpi b{display:block;font-size:1.5rem;margin-top:4px}.kpi span{color:var(--mut);font-size:.82rem}
+h3{margin:0 0 4px;font-size:1rem}.sub{color:var(--mut);font-size:.82rem;margin:0 0 12px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.row{display:flex;align-items:center;gap:8px;margin:5px 0;font-size:.82rem}
+.lb{flex:0 0 118px}.tr{flex:1;background:var(--bg);border-radius:5px;height:14px;overflow:hidden}.fl{height:100%;border-radius:5px}
+.row b{flex:0 0 52px;text-align:end;font-variant-numeric:tabular-nums}
+.sm{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+.sm div{border:1px solid var(--bd);border-radius:8px;padding:6px;font-size:.78rem}
+svg{width:100%;height:auto;display:block;direction:ltr}svg text{fill:var(--mut);font-size:11px}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%;min-width:420px;font-size:.85rem}
+th,td{padding:8px;border-bottom:1px solid var(--bd);text-align:start}
+.chip{white-space:nowrap;padding:2px 8px;border-radius:99px;font-size:.78rem}.pub{background:var(--okb);color:var(--ok)}.wh{background:var(--nob);color:var(--no)}
+.leg svg{width:12px;height:12px}.leg{display:flex;flex-wrap:wrap;gap:12px;font-size:.8rem;margin-top:6px}
+.chk{font-size:.85rem;display:flex;gap:6px;align-items:center;margin-bottom:10px}
+footer{color:var(--mut);font-size:.78rem;text-align:center;padding:16px}
+</style>
+</head>
+<body>
+<div class="top"><h1 id="ttl"></h1>
+<div><button id="lang" onclick="toggleLang()"></button> <button id="out" onclick="logout()" hidden></button></div></div>
+
+<div id="loginBox" class="login">
+  <h2 id="lt"></h2><p id="ls"></p>
+  <label id="lu" for="u"></label><input id="u" type="text" autocomplete="username">
+  <label id="lp" for="p"></label><input id="p" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')login()">
+  <div class="err" id="err"></div>
+  <button class="p" id="lb2" onclick="login()" style="width:100%"></button>
+  <div class="hint" id="hint"></div>
+</div>
+<main id="dash" hidden></main>
+<footer id="ft"></footer>
+
+<script>
+// ---- Data (from the labs) ----
+const FAC=[["Central Hospital","المستشفى المركزي",420,70000],["Northern Hospital","المستشفى الشمالي",300,45000],["Eastern Hospital","المستشفى الشرقي",260,52000],["Al-Rawdah Center","مركز الروضة",190,14000],["Al-Wadi Center","مركز الوادي",175,36000],["Maternity Hospital","مستشفى الولادة",160,30000],["Childrens Hospital","مستشفى الأطفال",140,9800],["Dental Center","مركز الأسنان",110,22000],["Al-Nakheel Center","مركز النخيل",95,28000]].map(f=>({en:f[0],ar:f[1],c:f[2],p:f[3],r:f[2]/f[3]*1000}));
+const WEEKS=Array.from({length:12},(_,i)=>"W"+(i+1));
+const WK=[["Central Hospital","المستشفى المركزي",[90,95,100,105,110,120,135,128,112,104,98,92]],["Northern Hospital","المستشفى الشمالي",[60,62,65,70,74,78,82,80,72,66,63,61]],["Childrens Hospital","مستشفى الأطفال",[20,22,25,30,36,44,52,46,34,26,22,20]],["Dental Center","مركز الأسنان",[15,14,14,13,12,12,11,11,12,13,14,15]],["Al-Nakheel Center","مركز النخيل",[6,7,8,9,10,12,14,15,17,19,21,23]]];
+const DEP=[["Emergency","الطوارئ",48,2400],["Outpatient","العيادات الخارجية",41,3500],["Inpatient","التنويم",30,900],["Pharmacy","الصيدلية",9,1500],["Radiology","الأشعة",12,1500]].map(d=>({en:d[0],ar:d[1],c:d[2],p:d[3],r:d[2]/d[3]*1000,ok:d[2]>=10&&d[3]>=1000}));
+const YRS=["2023","2024","2025"],SAT=[4.32,4.36,4.27],VIS=[412000,398000,385000];
+const TYPES=[["Hospitals","المستشفيات",[412,398,385]],["Clinics","العيادات",[310,335,360]],["Health Centers","المراكز الصحية",[150,170,195]],["Emergency","الطوارئ",[220,235,250]]];
+const COL=["var(--c1)","var(--c2)","var(--c3)","var(--c4)","#888"];
+const USERS={admin:"admin123",analyst:"health2025",player1:"pass1234"};
+
+// ---- Text ----
+const L={en:{ttl:"Healthcare Complaints Dashboard",lt:"Sign in",ls:"Demo version - enter your username and password",u:"Username",p:"Password",go:"Sign in",bad:"Incorrect username or password",hint:"Demo accounts: admin / admin123 &middot; analyst / health2025 &middot; player1 / pass1234",lang:"العربية",out:"Sign out",
+k1:"Total complaints",k2:"Facilities",k3:"Highest rate",k4:"Satisfaction 2025",per:"per 1,000 patients",
+s1:"Ranking: count vs. rate",s1d:"Central Hospital leads by count, but Childrens Hospital leads once complaints are divided by patients.",byc:"By complaint count",byr:"By rate (per 1,000 patients)",
+s2:"Weekly complaints (12 weeks)",s2d:"Each facility has its own panel.",shared:"Shared scale (same Y axis for all panels)",
+s3:"Childrens Hospital - rate by department",s3d:"Publication rules: at least 10 complaints and 1,000 patients.",dep:"Department",cc:"Complaints",pt:"Patients",rt:"Rate",st:"Status",pubd:"Published",wh:"Withheld",
+s4:"Patient satisfaction (scale 0 to 5)",s4d:"The axis starts at 0, so the small change from 4.36 to 4.27 is not exaggerated.",s5:"Patient visits per year",s6:"Patients by facility type (thousands)",s6d:"Distinct colours and marker shapes keep the lines readable for everyone.",ft:"Built from the Healthcare Facilities labs (Day 3). Demo data only."},
+ar:{ttl:"لوحة شكاوى المنشآت الصحية",lt:"تسجيل الدخول",ls:"نسخة تجريبية - أدخل اسم المستخدم وكلمة المرور",u:"اسم المستخدم",p:"كلمة المرور",go:"دخول",bad:"اسم المستخدم أو كلمة المرور غير صحيحة",hint:"حسابات تجريبية: admin / admin123 &middot; analyst / health2025 &middot; player1 / pass1234",lang:"English",out:"تسجيل الخروج",
+k1:"إجمالي الشكاوى",k2:"المنشآت",k3:"أعلى معدل",k4:"الرضا 2025",per:"لكل 1,000 مريض",
+s1:"الترتيب: العدد مقابل المعدل",s1d:"المستشفى المركزي الأعلى بالعدد، لكن مستشفى الأطفال الأعلى بعد القسمة على عدد المرضى.",byc:"حسب عدد الشكاوى",byr:"حسب المعدل (لكل 1,000 مريض)",
+s2:"الشكاوى الأسبوعية (12 أسبوع)",s2d:"لكل منشأة رسم مستقل.",shared:"مقياس موحد (نفس المحور الرأسي لكل الرسوم)",
+s3:"مستشفى الأطفال - المعدل حسب القسم",s3d:"شروط النشر: 10 شكاوى على الأقل و1,000 مريض على الأقل.",dep:"القسم",cc:"الشكاوى",pt:"المرضى",rt:"المعدل",st:"الحالة",pubd:"منشور",wh:"محجوب",
+s4:"رضا المرضى (من 0 إلى 5)",s4d:"المحور يبدأ من الصفر، فلا يتضخم التغير البسيط من 4.36 إلى 4.27.",s5:"زيارات المرضى سنويا",s6:"المرضى حسب نوع المنشأة (بالآلاف)",s6d:"ألوان وأشكال علامات مختلفة تخلي الخطوط واضحة للجميع.",ft:"مبني على لابات المنشآت الصحية (اليوم 3). بيانات تجريبية فقط."}};
+let lang="ar",user=null,shared=true;
+const t=k=>L[lang][k],nm=o=>o[lang],n1=v=>v.toFixed(1),fmt=v=>v.toLocaleString("en-US");
+
+// ---- Chart helpers ----
+function hbar(items,color){const m=Math.max(...items.map(i=>i.v));return items.map(i=>`<div class="row"><span class="lb">${i.l}</span><div class="tr"><div class="fl" style="width:${i.v/m*100}%;background:${color}"></div></div><b>${i.t}</b></div>`).join("")}
+function mk(i,x,y,c){const s=3.5;return [`<circle cx="${x}" cy="${y}" r="${s}" fill="${c}"/>`,`<rect x="${x-s}" y="${y-s}" width="${2*s}" height="${2*s}" fill="${c}"/>`,`<path d="M${x} ${y-s-1}L${x+s+1} ${y+s}L${x-s-1} ${y+s}Z" fill="${c}"/>`,`<path d="M${x} ${y-s-1}L${x+s+1} ${y}L${x} ${y+s+1}L${x-s-1} ${y}Z" fill="${c}"/>`][i%4]}
+function line(series,labels,max,w,h,showMk){const pl=26,pr=8,pt=8,pb=16,X=i=>pl+i*(w-pl-pr)/(labels.length-1),Y=v=>h-pb-v/max*(h-pt-pb);
+ let s=`<svg viewBox="0 0 ${w} ${h}" dir="ltr" role="img"><line x1="${pl}" y1="${h-pb}" x2="${w-pr}" y2="${h-pb}" stroke="var(--bd)"/><text x="${pl-4}" y="${Y(0)+3}" text-anchor="end">0</text><text x="${pl-4}" y="${Y(max)+3}" text-anchor="end">${Math.round(max)}</text>`;
+ labels.forEach((q,i)=>{if(labels.length<5||i%5===0||i===labels.length-1)s+=`<text x="${X(i)}" y="${h-4}" text-anchor="${i===0?"start":i===labels.length-1?"end":"middle"}">${q}</text>`});
+ series.forEach((se,k)=>{s+=`<polyline fill="none" stroke="${se.c}" stroke-width="2" points="${se.v.map((v,i)=>X(i)+","+Y(v)).join(" ")}"/>`;if(showMk)se.v.forEach((v,i)=>s+=mk(k,X(i),Y(v),se.c))});
+ return s+"</svg>"}
+
+// ---- Render ----
+function render(){
+ const d=document.documentElement;d.lang=lang;d.dir=lang==="ar"?"rtl":"ltr";
+ ttl.textContent=t("ttl");document.title=t("ttl");lang_.textContent=t("lang");out.textContent=t("out");ft.textContent=t("ft");
+ lt.textContent=t("lt");ls.textContent=t("ls");lu.textContent=t("u");lp.textContent=t("p");lb2.textContent=t("go");hint.innerHTML=t("hint");
+ if(!user)return;
+ const tot=FAC.reduce((a,f)=>a+f.c,0),top=[...FAC].sort((a,b)=>b.r-a.r)[0];
+ const byc=[...FAC].sort((a,b)=>b.c-a.c).map(f=>({l:nm(f),v:f.c,t:f.c})),byr=[...FAC].sort((a,b)=>b.r-a.r).map(f=>({l:nm(f),v:f.r,t:n1(f.r)}));
+ const gmax=Math.max(...WK.flatMap(w=>w[2]));
+ const wk=WK.map(w=>`<div>${lang==="ar"?w[1]:w[0]}${line([{v:w[2],c:"var(--c3)"}],WEEKS,shared?gmax:Math.max(...w[2]),300,110,false)}</div>`).join("");
+ const dep=[...DEP].sort((a,b)=>b.r-a.r).map(x=>`<tr><td>${nm(x)}</td><td>${x.c}</td><td>${fmt(x.p)}</td><td>${x.ok?n1(x.r):"-"}</td><td><span class="chip ${x.ok?"pub":"wh"}">${x.ok?"&#10003; "+t("pubd"):"&#9888; "+t("wh")}</span></td></tr>`).join("");
+ const sat=YRS.map((y,i)=>({l:y,v:SAT[i],t:SAT[i].toFixed(2)})),satB=sat.map(i=>`<div class="row"><span class="lb" style="flex-basis:50px">${i.l}</span><div class="tr"><div class="fl" style="width:${i.v/5*100}%;background:var(--c3)"></div></div><b>${i.t}</b></div>`).join("");
+ const vis=hbar(YRS.map((y,i)=>({l:y,v:VIS[i],t:fmt(VIS[i])})),"var(--c2)").replace(/flex:0 0 118px/g,"");
+ const ty=TYPES.map((x,i)=>({v:x[2],c:COL[i]}));
+ dash.innerHTML=`<div class="kpis">
+ <div class="card kpi"><span>${t("k1")}</span><b>${fmt(tot)}</b></div>
+ <div class="card kpi"><span>${t("k2")}</span><b>${FAC.length}</b></div>
+ <div class="card kpi"><span>${t("k3")} (${nm(top)})</span><b>${n1(top.r)}</b><span>${t("per")}</span></div>
+ <div class="card kpi"><span>${t("k4")}</span><b><bdi>${SAT[2]} / 5</bdi></b></div></div>
+ <div class="card"><h3>${t("s1")}</h3><p class="sub">${t("s1d")}</p><div class="grid2"><div><b>${t("byc")}</b>${hbar(byc,"var(--c1)")}</div><div><b>${t("byr")}</b>${hbar(byr,"#e08a00")}</div></div></div>
+ <div class="card"><h3>${t("s2")}</h3><p class="sub">${t("s2d")}</p><label class="chk"><input type="checkbox" ${shared?"checked":""} onchange="shared=this.checked;render()"> ${t("shared")}</label><div class="sm">${wk}</div></div>
+ <div class="card"><h3>${t("s3")}</h3><p class="sub">${t("s3d")}</p><div class="scroll"><table><tr><th>${t("dep")}</th><th>${t("cc")}</th><th>${t("pt")}</th><th>${t("rt")}</th><th>${t("st")}</th></tr>${dep}</table></div></div>
+ <div class="grid2"><div class="card"><h3>${t("s4")}</h3><p class="sub">${t("s4d")}</p>${satB}</div><div class="card"><h3>${t("s5")}</h3><p class="sub">&nbsp;</p>${vis}</div></div>
+ <div class="card"><h3>${t("s6")}</h3><p class="sub">${t("s6d")}</p>${line(ty,YRS,Math.max(...TYPES.flatMap(x=>x[2]))*1.2,840,300,true)}<div class="leg">${TYPES.map((x,i)=>`<span><svg viewBox="0 0 10 10" width="12" height="12" style="display:inline-block;vertical-align:middle">${mk(i,5,5,COL[i])}</svg> ${nm({en:x[0],ar:x[1]})}</span>`).join("")}</div></div>`;
+}
+const lang_=document.getElementById("lang");
+function toggleLang(){lang=lang==="ar"?"en":"ar";render()}
+function login(){const a=u.value.trim(),b=p.value;if(USERS[a]&&USERS[a]===b){user=a;loginBox.hidden=true;dash.hidden=false;out.hidden=false;err.textContent="";render()}else err.textContent=t("bad")}
+function logout(){user=null;dash.hidden=true;loginBox.hidden=false;out.hidden=true;p.value="";render()}
+render();
+</script>
+</body>
+</html>
