@@ -17,6 +17,7 @@ A data-visualization project for healthcare facilities, built from the Day 3 lab
 |---|---|
 | admin | admin123 |
 | analyst | health2025 |
+
 | player1 | pass1234 |
 
 > تسجيل الدخول للعرض التجريبي فقط (يتم داخل المتصفح)، وليس نظام حماية حقيقي.
@@ -46,4 +47,4 @@ python labs/lab_complaint_rates_analysis.py
 ```
 
 ## المتدرب | Author
-[اسمك هنا] - [المنشن على حساب الهيئة في GitHub]
+ليان علي العنزي @sdaia_sa 
