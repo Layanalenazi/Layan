@@ -7,7 +7,7 @@ A data-visualization project for healthcare facilities, built from the Day 3 lab
 نقارن المنشآت الصحية بعدد الشكاوى ومعدلها لكل 1,000 مريض، ونتابع الشكاوى أسبوعيا، ونطبق شروط نشر النتائج على الأقسام، ونعرض رضا المرضى وزياراتهم بشكل صحيح وغير مضلل.
 
 ## الديمو | Demo
-**🔗 رابط الديمو:** https://norahalmosa.github.io/Layan/
+**🔗 رابط الديمو:** https://Layanalenazi.github.io/Layan/
 
 ![Dashboard preview](assets/dashboard_preview.png)
 
